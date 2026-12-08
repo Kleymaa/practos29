@@ -1,28 +1,33 @@
 package ru.college.ci;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import org.junit.jupiter.api.Test;
 
-public class TaskService {
-    private final List<String> tasks = new ArrayList<>();
+import static org.junit.jupiter.api.Assertions.*;
 
-    public void addTask(String title) {
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Название задачи не может быть пустым");
-        }
-        tasks.add(title.trim());
+class TaskServiceTest {
+
+    @Test
+    void shouldAddAndCountTasks() {
+        TaskService service = new TaskService();
+        service.addTask("Изучить CI/CD");
+        service.addTask("Проверить сборку");
+
+        assertEquals(2, service.getTaskCount());
+        assertTrue(service.getAllTasks().contains("Изучить CI/CD"));
     }
 
-    public boolean removeTask(String title) {
-        return tasks.remove(title);
+    @Test
+    void shouldRemoveExistingTask() {
+        TaskService service = new TaskService();
+        service.addTask("Временная задача");
+
+        assertTrue(service.removeTask("Временная задача"));
+        assertEquals(0, service.getTaskCount());
     }
 
-    public int getTaskCount() {
-        return tasks.size();
-    }
-
-    public List<String> getAllTasks() {
-        return Collections.unmodifiableList(tasks);
+    @Test
+    void shouldThrowExceptionWhenTaskIsBlank() {
+        TaskService service = new TaskService();
+        assertThrows(IllegalArgumentException.class, () -> service.addTask("   "));
     }
 }
