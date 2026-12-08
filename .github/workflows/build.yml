@@ -1,0 +1,34 @@
+name: Java CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Получение исходного кода из репозитория
+        uses: actions/checkout@v4
+
+      - name: 2. Настройка необходимой версии JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: 3. Загрузка зависимостей Maven
+        run: mvn dependency:go-offline
+
+      - name: 4. Компиляция исходного кода
+        run: mvn compile
+
+      - name: 5. Выполнение тестов
+        run: mvn test
+
+      - name: 6. Формирование JAR-файла
+        run: mvn package -DskipTests
